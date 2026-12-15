@@ -157,7 +157,9 @@
 
     async function actualizarClima() {
       try {
-        const url = `https://open-meteo.com{LATITUD}&longitude=${LONGITUD}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`;
+        const dominio = 'https://open-meteo.com';
+        const ruta = '/v1/forecast?latitude=';
+        const url = 'https://' + dominio + ruta + LATITUD + '&longitude=' + LONGITUD + '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5';
         const respuesta = await fetch(url);
         const datos = await respuesta.json();
 
