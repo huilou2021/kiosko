@@ -1,216 +1,433 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salvapantallas Kiosco</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      background-color: #000000;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      height: 100vh;
-      width: 100vw;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      user-select: none;
-    }
-    #contenedor {
-      text-align: center;
-      transition: transform 2s ease-in-out;
-      width: 90vw;
-      max-width: 1100px;
-    }
-    #reloj {
-      font-size: 18vw;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-    #fecha {
-      font-size: 3.8vw;
-      color: #a0a0a0;
-      margin-top: 1vh;
-      text-transform: capitalize;
-    }
-    #clima-actual {
-      margin-top: 3.5vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 18px;
-      font-size: 4.5vw;
-      font-weight: 500;
-    }
-    #icono-clima {
-      font-size: 5.5vw;
-    }
-    #pronostico-dias {
-      margin-top: 4.5vh;
-      padding-top: 3vh;
-      border-top: 1px solid #222222;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      gap: 10px;
-    }
-    .dia-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.8vh;
-      flex: 1;
-    }
-    .dia-nombre {
-      font-size: 2.4vw;
-      color: #888888;
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-    }
-    .dia-icono {
-      font-size: 4vw;
-      margin: 0.5vh 0;
-    }
-    .dia-temps {
-      font-size: 2.5vw;
-      font-weight: 500;
-    }
-    .temp-min {
-      color: #777777;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>Salvapantallas Kiosco</title>
 
-    @media (min-width: 900px) {
-      #reloj { font-size: 150px; }
-      #fecha { font-size: 32px; }
-      #clima-actual { font-size: 38px; }
-      #icono-clima { font-size: 46px; }
-      .dia-nombre { font-size: 20px; }
-      .dia-icono { font-size: 34px; }
-      .dia-temps { font-size: 22px; }
-    }
-  </style>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    user-select: none;
+}
+
+#contenedor {
+    text-align: center;
+    width: 90vw;
+    max-width: 1100px;
+    transition: transform 2s ease-in-out;
+}
+
+#reloj {
+    font-size: 18vw;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+#fecha {
+    font-size: 3.8vw;
+    color: #a0a0a0;
+    margin-top: 1vh;
+    text-transform: capitalize;
+}
+
+#clima-actual {
+    margin-top: 3.5vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    font-size: 4.5vw;
+    font-weight: 500;
+    flex-wrap: wrap;
+}
+
+#icono-clima {
+    font-size: 5.5vw;
+}
+
+#pronostico-dias {
+    margin-top: 4.5vh;
+    padding-top: 3vh;
+    border-top: 1px solid #222;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 10px;
+}
+
+.dia-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8vh;
+    flex: 1;
+}
+
+.dia-nombre {
+    font-size: 2.4vw;
+    color: #888;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.dia-icono {
+    font-size: 4vw;
+    margin: 0.5vh 0;
+}
+
+.dia-temps {
+    font-size: 2.5vw;
+    font-weight: 500;
+}
+
+.temp-min {
+    color: #777;
+}
+
+#error-clima {
+    font-size: 14px;
+    color: #777;
+    margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+    #reloj { font-size: 150px; }
+    #fecha { font-size: 32px; }
+    #clima-actual { font-size: 38px; }
+    #icono-clima { font-size: 46px; }
+    .dia-nombre { font-size: 20px; }
+    .dia-icono { font-size: 34px; }
+    .dia-temps { font-size: 22px; }
+}
+
+@media (max-width: 600px) {
+    #reloj { font-size: 22vw; }
+    #fecha { font-size: 5vw; }
+    #clima-actual { font-size: 5vw; gap: 10px; }
+    #icono-clima { font-size: 7vw; }
+    .dia-nombre { font-size: 3vw; }
+    .dia-icono { font-size: 5vw; }
+    .dia-temps { font-size: 3vw; }
+}
+</style>
 </head>
+
 <body>
 
-  <div id="contenedor">
+<div id="contenedor">
+
     <div id="reloj">00:00</div>
+
     <div id="fecha">Cargando fecha...</div>
-    
+
     <div id="clima-actual">
-      <span id="icono-clima">⏳</span>
-      <span id="temperatura">--°C</span>
-      <span id="estado-clima">Cargando clima...</span>
+        <span id="icono-clima">⏳</span>
+        <span id="temperatura">--°C</span>
+        <span id="estado-clima">Cargando clima...</span>
     </div>
 
     <div id="pronostico-dias"></div>
-  </div>
 
-  <script>
-    // Coordenadas (Zona Baix Llobregat / Barcelona)
-    const LATITUD = 41.4167;
-    const LONGITUD = 1.9333;
+    <div id="error-clima"></div>
 
-    function actualizarTiempo() {
-      const ahora = new Date();
-      
-      const horas = String(ahora.getHours()).padStart(2, '0');
-      const minutos = String(ahora.getMinutes()).padStart(2, '0');
-      document.getElementById('reloj').textContent = `${horas}:${minutos}`;
+</div>
 
-      const opcionesFecha = { weekday: 'long', day: 'numeric', month: 'long' };
-      const fechaTexto = ahora.toLocaleDateString('es-ES', opcionesFecha);
-      document.getElementById('fecha').textContent = fechaTexto;
-    }
+<script>
 
-    function interpretarCodigoClima(codigo) {
-      const codigos = {
-        0: { texto: 'Despejado', icono: '☀️' },
-        1: { texto: 'Mayormente despejado', icono: '🌤️' },
-        2: { texto: 'Parcialmente nublado', icono: '⛅' },
-        3: { texto: 'Nublado', icono: '☁️' },
+// =====================================
+// CONFIGURACIÓN DE UBICACIÓN
+// =====================================
+
+const LATITUD = 41.4167;
+const LONGITUD = 1.9333;
+
+// =====================================
+// RELOJ Y FECHA
+// =====================================
+
+function actualizarTiempo() {
+
+    const ahora = new Date();
+
+    const horas = String(ahora.getHours()).padStart(2, '0');
+    const minutos = String(ahora.getMinutes()).padStart(2, '0');
+
+    document.getElementById('reloj').textContent =
+        `${horas}:${minutos}`;
+
+    const opciones = {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+    };
+
+    document.getElementById('fecha').textContent =
+        ahora.toLocaleDateString('es-ES', opciones);
+}
+
+// =====================================
+// INTERPRETACIÓN DEL TIEMPO
+// =====================================
+
+function interpretarCodigoClima(codigo) {
+
+    const codigos = {
+
+        0:  { texto: 'Despejado', icono: '☀️' },
+        1:  { texto: 'Mayormente despejado', icono: '🌤️' },
+        2:  { texto: 'Parcialmente nublado', icono: '⛅' },
+        3:  { texto: 'Nublado', icono: '☁️' },
+
         45: { texto: 'Niebla', icono: '🌫️' },
         48: { texto: 'Niebla con escarcha', icono: '🌫️' },
+
         51: { texto: 'Llovizna ligera', icono: '🌦️' },
         53: { texto: 'Llovizna moderada', icono: '🌦️' },
-        55: { texto: 'Llovizna densa', icono: '🌧️' },
+        55: { texto: 'Llovizna intensa', icono: '🌧️' },
+
+        56: { texto: 'Llovizna helada', icono: '🌧️' },
+        57: { texto: 'Llovizna helada intensa', icono: '🌧️' },
+
         61: { texto: 'Lluvia ligera', icono: '🌧️' },
         63: { texto: 'Lluvia moderada', icono: '🌧️' },
         65: { texto: 'Lluvia fuerte', icono: '⛈️' },
+
+        66: { texto: 'Lluvia helada', icono: '🌧️' },
+        67: { texto: 'Lluvia helada intensa', icono: '🌧️' },
+
         71: { texto: 'Nieve ligera', icono: '🌨️' },
         73: { texto: 'Nieve moderada', icono: '❄️' },
         75: { texto: 'Nieve fuerte', icono: '❄️' },
+        77: { texto: 'Granizo pequeño', icono: '❄️' },
+
         80: { texto: 'Chubascos ligeros', icono: '🌦️' },
         81: { texto: 'Chubascos moderados', icono: '🌧️' },
-        82: { texto: 'Chubascos violentos', icono: '⛈️' },
-        95: { texto: 'Tormenta eléctrica', icono: '⛈️' }
-      };
-      return codigos[codigo] || { texto: 'Variable', icono: '🌡️' };
-    }
+        82: { texto: 'Chubascos fuertes', icono: '⛈️' },
 
-    async function actualizarClima() {
-      try {
-        const sub = 'api';
-        const dom = 'open-meteo.com';
-        const ruta = '/v1/forecast?latitude=';
-        const url = 'https://' + sub + '.' + dom + ruta + LATITUD + '&longitude=' + LONGITUD + '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5';
+        85: { texto: 'Chubascos de nieve', icono: '🌨️' },
+        86: { texto: 'Nevadas fuertes', icono: '❄️' },
+
+        95: { texto: 'Tormenta eléctrica', icono: '⛈️' },
+        96: { texto: 'Tormenta con granizo', icono: '⛈️' },
+        99: { texto: 'Tormenta fuerte con granizo', icono: '⛈️' }
+
+    };
+
+    return codigos[codigo] || {
+        texto: 'Tiempo variable',
+        icono: '🌡️'
+    };
+}
+
+// =====================================
+// CARGA DEL CLIMA
+// =====================================
+
+async function actualizarClima() {
+
+    const estado = document.getElementById('estado-clima');
+    const icono = document.getElementById('icono-clima');
+    const temperatura = document.getElementById('temperatura');
+    const errorElemento = document.getElementById('error-clima');
+
+    try {
+
+        estado.textContent = 'Actualizando...';
+        errorElemento.textContent = '';
+
+        const url =
+            `https://api.open-meteo.com/v1/forecast` +
+            `?latitude=${LATITUD}` +
+            `&longitude=${LONGITUD}` +
+            `&current=temperature_2m,weather_code` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+            `&timezone=auto` +
+            `&forecast_days=5`;
+
+        console.log('Consultando API meteorológica:', url);
+
         const respuesta = await fetch(url);
+
+        if (!respuesta.ok) {
+            throw new Error('Error HTTP: ' + respuesta.status);
+        }
+
         const datos = await respuesta.json();
 
-        const tempActual = Math.round(datos.current.temperature_2m);
+        console.log('Datos recibidos:', datos);
+
+        // Comprobar datos recibidos
+
+        if (
+            !datos.current ||
+            !datos.daily ||
+            !Array.isArray(datos.daily.time) ||
+            datos.daily.time.length < 5
+        ) {
+            throw new Error('Respuesta meteorológica incompleta');
+        }
+
+        // TEMPERATURA ACTUAL
+
+        const tempActual = Math.round(
+            datos.current.temperature_2m
+        );
+
         const codigoActual = datos.current.weather_code;
-        const infoClima = interpretarCodigoClima(codigoActual);
 
-        document.getElementById('icono-clima').textContent = infoClima.icono;
-        document.getElementById('temperatura').textContent = `${tempActual}°C`;
-        document.getElementById('estado-clima').textContent = infoClima.texto;
+        const infoActual = interpretarCodigoClima(codigoActual);
 
-        const contenedorDias = document.getElementById('pronostico-dias');
+        icono.textContent = infoActual.icono;
+
+        temperatura.textContent = tempActual + '°C';
+
+        estado.textContent = infoActual.texto;
+
+        // PRONÓSTICO DE LOS PRÓXIMOS 4 DÍAS
+
+        const contenedorDias =
+            document.getElementById('pronostico-dias');
+
         contenedorDias.innerHTML = '';
 
         for (let i = 1; i <= 4; i++) {
-          const fechaStr = datos.daily.time[i];
-          const fechaObj = new Date(fechaStr + 'T12:00:00');
-          const nombreDia = fechaObj.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
-          
-          const codigoDia = datos.daily.weather_code[i];
-          const iconoDia = interpretarCodigoClima(codigoDia).icono;
-          const maxDia = Math.round(datos.daily.temperature_2m_max[i]);
-          const minDia = Math.round(datos.daily.temperature_2m_min[i]);
 
-          const card = document.createElement('div');
-          card.className = 'dia-card';
-          card.innerHTML = `
-            <span class="dia-nombre">${nombreDia}</span>
-            <span class="dia-icono">${iconoDia}</span>
-            <span class="dia-temps">${maxDia}° <span class="temp-min">/ ${minDia}°</span></span>
-          `;
-          contenedorDias.appendChild(card);
+            const fecha = new Date(
+                datos.daily.time[i] + 'T12:00:00'
+            );
+
+            const nombreDia = fecha.toLocaleDateString(
+                'es-ES',
+                { weekday: 'short' }
+            ).replace('.', '');
+
+            const codigoDia = datos.daily.weather_code[i];
+
+            const infoDia = interpretarCodigoClima(codigoDia);
+
+            const max = Math.round(
+                datos.daily.temperature_2m_max[i]
+            );
+
+            const min = Math.round(
+                datos.daily.temperature_2m_min[i]
+            );
+
+            const card = document.createElement('div');
+
+            card.className = 'dia-card';
+
+            const nombre = document.createElement('span');
+            nombre.className = 'dia-nombre';
+            nombre.textContent = nombreDia;
+
+            const iconoDia = document.createElement('span');
+            iconoDia.className = 'dia-icono';
+            iconoDia.textContent = infoDia.icono;
+
+            const temps = document.createElement('span');
+            temps.className = 'dia-temps';
+
+            const maxTexto = document.createTextNode(max + '° ');
+
+            const minTexto = document.createElement('span');
+            minTexto.className = 'temp-min';
+            minTexto.textContent = '/ ' + min + '°';
+
+            temps.appendChild(maxTexto);
+            temps.appendChild(minTexto);
+
+            card.appendChild(nombre);
+            card.appendChild(iconoDia);
+            card.appendChild(temps);
+
+            contenedorDias.appendChild(card);
         }
-      } catch (error) {
-        document.getElementById('estado-clima').textContent = 'Sin conexión al clima';
-      }
+
+        console.log('Clima actualizado correctamente');
+
+    } catch (error) {
+
+        console.error('ERROR AL CARGAR EL CLIMA:', error);
+
+        estado.textContent = 'Clima no disponible';
+
+        errorElemento.textContent =
+            'Reintentando conexión...';
+
+        icono.textContent = '🌡️';
+
+        // No borrar el último pronóstico correcto.
+        // Se volverá a intentar automáticamente.
+    }
+}
+
+// =====================================
+// MOVIMIENTO DEL SALVAPANTALLAS
+// =====================================
+
+function moverPantalla() {
+
+    const x = Math.floor(Math.random() * 20) - 10;
+    const y = Math.floor(Math.random() * 20) - 10;
+
+    document.getElementById('contenedor').style.transform =
+        `translate(${x}px, ${y}px)`;
+}
+
+// =====================================
+// INICIALIZACIÓN
+// =====================================
+
+actualizarTiempo();
+actualizarClima();
+
+// Actualizar reloj cada segundo
+
+setInterval(actualizarTiempo, 1000);
+
+// Actualizar clima cada 15 minutos
+
+setInterval(actualizarClima, 15 * 60 * 1000);
+
+// Mover ligeramente el contenido cada minuto
+
+setInterval(moverPantalla, 60 * 1000);
+
+// Actualizar cuando se recupera la conexión
+// o vuelve a estar visible la página.
+
+window.addEventListener('online', actualizarClima);
+
+document.addEventListener('visibilitychange', () => {
+
+    if (!document.hidden) {
+        actualizarTiempo();
+        actualizarClima();
     }
 
-    function moverPantalla() {
-      const x = Math.floor(Math.random() * 20) - 10;
-      const y = Math.floor(Math.random() * 20) - 10;
-      document.getElementById('contenedor').style.transform = `translate(${x}px, ${y}px)`;
-    }
+});
 
-    actualizarTiempo();
-    actualizarClima();
+</script>
 
-    setInterval(actualizarTiempo, 1000);
-    setInterval(actualizarClima, 15 * 60 * 1000);
-    setInterval(moverPantalla, 60 * 1000);
-  </script>
 </body>
 </html>
+```
