@@ -57,76 +57,75 @@ body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
   to { transform:scale(1.15); opacity:1; }
 }
 
+/* NUBES: formas CSS visibles también en Android WebView */
 .cloud {
   position:absolute;
-  width:260px;
-  height:76px;
-  border-radius:76px;
-  background:rgba(210,225,240,.23);
-  opacity:.88;
-  filter:blur(1px);
+  display:block;
+  width:300px;
+  height:92px;
+  border-radius:90px;
+  background:rgba(205,220,235,.48);
+  opacity:.92;
+  filter:blur(.4px);
+  box-shadow:0 8px 28px rgba(0,0,0,.10);
   pointer-events:none;
   will-change:transform;
   -webkit-transform:translate3d(0,0,0);
   transform:translate3d(0,0,0);
-  -webkit-animation:cloudMove 38s linear infinite;
-  animation:cloudMove 38s linear infinite;
+  -webkit-animation:cloudMove 32s linear infinite;
+  animation:cloudMove 32s linear infinite;
 }
-
 .cloud:before,.cloud:after {
   content:"";
   position:absolute;
-  background:inherit;
+  display:block;
+  background:rgba(205,220,235,.52);
   border-radius:50%;
 }
-
 .cloud:before {
-  width:105px;
-  height:105px;
-  left:38px;
-  top:-43px;
+  width:125px;
+  height:125px;
+  left:42px;
+  top:-55px;
 }
-
 .cloud:after {
-  width:130px;
-  height:118px;
-  right:38px;
-  top:-58px;
+  width:155px;
+  height:140px;
+  right:35px;
+  top:-68px;
 }
-
 .cloud.one {
-  top:15%;
+  top:7%;
   left:-320px;
-  opacity:.9;
-  -webkit-animation-duration:38s;
-  animation-duration:38s;
+  opacity:.92;
+  -webkit-animation-duration:32s;
+  animation-duration:32s;
 }
 .cloud.two {
-  top:48%;
+  top:39%;
   left:-360px;
-  opacity:.72;
-  -webkit-animation-duration:52s;
-  animation-duration:52s;
-  -webkit-animation-delay:-17s;
-  animation-delay:-17s;
+  opacity:.78;
+  -webkit-animation-duration:43s;
+  animation-duration:43s;
+  -webkit-animation-delay:-19s;
+  animation-delay:-19s;
 }
 .cloud.three {
-  top:76%;
+  top:69%;
   left:-340px;
-  opacity:.62;
-  -webkit-animation-duration:58s;
-  animation-duration:58s;
+  opacity:.68;
+  -webkit-animation-duration:49s;
+  animation-duration:49s;
   -webkit-animation-delay:-31s;
   animation-delay:-31s;
 }
-
 @-webkit-keyframes cloudMove {
   from { -webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0); }
-  to { -webkit-transform:translate3d(145vw,0,0); transform:translate3d(145vw,0,0); }
+  to { -webkit-transform:translate3d(calc(100vw + 700px),0,0); transform:translate3d(calc(100vw + 700px),0,0); }
 }
 @keyframes cloudMove {
   from { -webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0); }
-  to { -webkit-transform:translate3d(145vw,0,0); transform:translate3d(145vw,0,0); }
+  to { -webkit-transform:translate3d(calc(100vw + 700px),0,0); transform:translate3d(calc(100vw + 700px),0,0); }
 }
 
 .rain {
@@ -593,6 +592,7 @@ function activarEfectos(tipo) {
     ["one","two","three"].forEach(nombre=>{
       const nube=document.createElement("div");
       nube.className="cloud "+nombre;
+      nube.setAttribute("aria-hidden","true");
       area.appendChild(nube);
     });
   }
