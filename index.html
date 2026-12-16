@@ -243,29 +243,12 @@ body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
 
 /* UBICACIÓN DEBAJO DEL TIEMPO */
 
-/*.location {
-  font-size:clamp(22px,2.5vw,32px);
-  font-weight:600;
-  margin-top:4px;
-  letter-spacing:.5px;
-  text-align:center;
-}*/
 
 /* PREVISIÓN */
 
 .forecast-area {
   width:100%;
   flex-shrink:0;
-}
-
-.forecast-title {
-  width:100%;
-  text-align:left;
-  color:#a9bbce;
-  font-size:clamp(13px,1.4vw,17px);
-  letter-spacing:2px;
-  text-transform:uppercase;
-  margin-bottom:9px;
 }
 
 .forecast {
@@ -278,34 +261,29 @@ body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
 }
 
 .day {
-  background:rgba(255,255,255,.09);
-  border:1px solid rgba(255,255,255,.13);
-  border-radius:20px;
-  padding:14px 8px;
-  text-align:center;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  min-width:0;
-  min-height:145px;
+  min-height:175px;
   height:100%;
+  padding:18px 12px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:space-between;
+  border-radius:18px;
 }
 
 .day-name {
   width:100%;
-  font-size:clamp(14px,1.7vw,21px);
+  font-size:clamp(18px,2.1vw,25px);
+  font-weight:700;
   color:#b8c9da;
   text-transform:capitalize;
   white-space:nowrap;
 }
 
 .day-icon {
-  width:clamp(38px,4.5vw,58px);
-  height:clamp(38px,4.5vw,58px);
-  margin:6px auto;
+  width:clamp(48px,5.2vw,68px);
+  height:clamp(48px,5.2vw,68px);
+  margin:8px auto;
   flex-shrink:0;
 }
 
@@ -315,37 +293,19 @@ body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
 }
 
 .day-temps {
-  font-size:clamp(18px,2vw,25px);
+  font-size:clamp(23px,2.5vw,31px);
+  font-weight:700;
   white-space:nowrap;
 }
 
-.day-temps .min { color:#a9bbce; }
+.day-temps .min {
+  color:#a9bbce;
+}
 
 .rain-prob {
-  margin-top:6px;
-  color:#8dcfff;
-  font-size:clamp(12px,1.35vw,16px);
-}
-
-.footer {
-  position:absolute;
-  right:4vw;
-  top:2vh;
-  color:rgba(255,255,255,.35);
-  font-size:11px;
-}
-
-.error {
-  color:#ffb6a8;
-  font-size:12px;
   margin-top:8px;
-  max-width:400px;
-  min-height:15px;
-}
-
-.moving {
-  transition:transform 2.5s ease-in-out;
-  will-change:transform;
+  color:#8dcfff;
+  font-size:clamp(15px,1.6vw,19px);
 }
 
 /* MODO NOCTURNO */
