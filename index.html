@@ -143,6 +143,31 @@ body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
   to { transform:translateX(20%); }
 }
 
+/* PRUEBA TEMPORAL PARA ANDROID / FULLY KIOSK */
+#weather-effects.prueba-tablet {
+  z-index:999 !important;
+}
+.lluvia-prueba {
+  position:absolute;
+  inset:-120px -30px;
+  opacity:.9;
+  background-image:repeating-linear-gradient(
+    105deg,
+    transparent 0 18px,
+    rgba(120,205,255,.9) 19px,
+    transparent 21px
+  );
+  background-size:42px 70px;
+  animation:lluviaPrueba .45s linear infinite;
+  -webkit-animation:lluviaPrueba .45s linear infinite;
+}
+@keyframes lluviaPrueba {
+  to { background-position:0 70px; }
+}
+@-webkit-keyframes lluviaPrueba {
+  to { background-position:0 70px; }
+}
+
 #flash {
   position:absolute;
   inset:0;
@@ -831,6 +856,16 @@ setInterval(moverElementos,20000);
 
 actualizarTodo();
 setInterval(actualizarTodo,15*60*1000);
+
+/* PRUEBA TEMPORAL: tras 8 segundos muestra lluvia visible por encima del panel.
+   Si se ve en la tablet, Android WebView sí reproduce animaciones CSS. */
+setTimeout(() => {
+  const capa = document.getElementById("weather-effects");
+  if (capa) {
+    capa.classList.add("prueba-tablet");
+    capa.innerHTML = '<div class="lluvia-prueba"></div>';
+  }
+}, 8000);
 </script>
 
 </body>
