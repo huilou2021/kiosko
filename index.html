@@ -46,7 +46,7 @@ body.niebla{background:linear-gradient(135deg,#263744,#53636d)}
 .details{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;color:#a9bbce;font-size:clamp(13px,1.5vw,19px)}
 .forecast-area{width:100%;flex-shrink:0}
 .forecast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;align-items:stretch;padding-bottom:1vh}
-.day{min-height:175px;height:100%;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.day{min-height:150px;height:100%;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:0;background:transparent;border:0;backdrop-filter:none;box-shadow:none}
 .day-name{width:100%;font-size:clamp(18px,2.1vw,25px);font-weight:700;color:#b8c9da;text-transform:capitalize;white-space:nowrap;text-align:center}
 .day-icon{width:clamp(48px,5.2vw,68px);height:clamp(48px,5.2vw,68px);margin:8px auto;flex-shrink:0}
 .day-temps{font-size:clamp(23px,2.5vw,31px);font-weight:700;white-space:nowrap}
@@ -56,7 +56,7 @@ body.niebla{background:linear-gradient(135deg,#263744,#53636d)}
 body.nocturno{background:#000!important}
 body.nocturno #weather-effects,body.nocturno #flash{display:none!important}
 body.nocturno #app{filter:brightness(.22)}
-body.nocturno .day{background:rgba(255,255,255,.015);border-color:rgba(255,255,255,.025);box-shadow:none;backdrop-filter:none}
+body.nocturno .day{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
 body.nocturno *,body.nocturno *:before,body.nocturno *:after{animation:none!important}
 @media(max-width:650px){#app{padding:2vh 3vw}.clock{letter-spacing:-4px}.current{gap:2vw}.forecast{gap:6px}.day{padding:10px 3px;border-radius:14px}.details{gap:10px}}
 </style>
