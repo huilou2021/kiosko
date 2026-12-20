@@ -5,863 +5,226 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071323">
 <title>Panel meteorológico</title>
-
 <style>
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  width:100vw;
-  height:100vh;
-  overflow:hidden;
-  color:#f3f7fc;
-  font-family:Arial,Helvetica,sans-serif;
-  background:linear-gradient(135deg,#071323,#102b46);
-  transition:background 2s ease;
-}
-
-body.soleado { background:linear-gradient(135deg,#102b48,#254b69); }
-body.parcial { background:linear-gradient(135deg,#0b2038,#31516b); }
-body.nublado { background:linear-gradient(135deg,#172536,#35485a); }
-body.lluvioso { background:linear-gradient(135deg,#091522,#263b50); }
-body.tormenta { background:linear-gradient(135deg,#080d1b,#20283e); }
-body.nieve { background:linear-gradient(135deg,#24394c,#50677b); }
-body.niebla { background:linear-gradient(135deg,#263744,#53636d); }
-
-/* EFECTOS DE FONDO */
-
-#weather-effects {
-  position:fixed;
-  inset:0;
-  overflow:hidden;
-  pointer-events:none;
-  z-index:0;
-  display:block;
-}
-
-.sun-glow {
-  position:absolute;
-  width:65vw;
-  height:65vw;
-  max-width:700px;
-  max-height:700px;
-  border-radius:50%;
-  right:-15%;
-  top:-40%;
-  background:radial-gradient(circle,rgba(255,205,105,.20),transparent 70%);
-  animation:sunPulse 8s ease-in-out infinite alternate;
-}
-
-@keyframes sunPulse {
-  from { transform:scale(.9); opacity:.5; }
-  to { transform:scale(1.15); opacity:1; }
-}
-
-/* NUBES: formas CSS visibles también en Android WebView */
-.cloud {
-  position:absolute;
-  display:block;
-  width:300px;
-  height:92px;
-  border-radius:90px;
-  background:rgba(205,220,235,.48);
-  opacity:.92;
-  filter:blur(.4px);
-  box-shadow:0 8px 28px rgba(0,0,0,.10);
-  pointer-events:none;
-  will-change:transform;
-  -webkit-transform:translate3d(0,0,0);
-  transform:translate3d(0,0,0);
-  -webkit-animation:cloudMove 32s linear infinite;
-  animation:cloudMove 32s linear infinite;
-}
-.cloud:before,.cloud:after {
-  content:"";
-  position:absolute;
-  display:block;
-  background:rgba(205,220,235,.52);
-  border-radius:50%;
-}
-.cloud:before {
-  width:125px;
-  height:125px;
-  left:42px;
-  top:-55px;
-}
-.cloud:after {
-  width:155px;
-  height:140px;
-  right:35px;
-  top:-68px;
-}
-.cloud.one {
-  top:7%;
-  left:-320px;
-  opacity:.92;
-  -webkit-animation-duration:32s;
-  animation-duration:32s;
-}
-.cloud.two {
-  top:39%;
-  left:-360px;
-  opacity:.78;
-  -webkit-animation-duration:43s;
-  animation-duration:43s;
-  -webkit-animation-delay:-19s;
-  animation-delay:-19s;
-}
-.cloud.three {
-  top:69%;
-  left:-340px;
-  opacity:.68;
-  -webkit-animation-duration:49s;
-  animation-duration:49s;
-  -webkit-animation-delay:-31s;
-  animation-delay:-31s;
-}
-@-webkit-keyframes cloudMove {
-  from { -webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0); }
-  to { -webkit-transform:translate3d(calc(100vw + 700px),0,0); transform:translate3d(calc(100vw + 700px),0,0); }
-}
-@keyframes cloudMove {
-  from { -webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0); }
-  to { -webkit-transform:translate3d(calc(100vw + 700px),0,0); transform:translate3d(calc(100vw + 700px),0,0); }
-}
-
-.rain {
-  position:absolute;
-  inset:-100px 0 0;
-  opacity:.45;
-  background-image:repeating-linear-gradient(
-    105deg,
-    transparent 0 35px,
-    rgba(160,205,240,.28) 36px,
-    transparent 38px
-  );
-  background-size:75px 100px;
-  animation:rainMove .55s linear infinite;
-}
-
-@keyframes rainMove {
-  to { background-position:0 100px; }
-}
-
-.snow {
-  position:absolute;
-  inset:0;
-  opacity:.6;
-  background-image:
-    radial-gradient(3px 3px at 10% 20%,white 50%,transparent 55%),
-    radial-gradient(2px 2px at 30% 70%,white 50%,transparent 55%),
-    radial-gradient(3px 3px at 65% 35%,white 50%,transparent 55%),
-    radial-gradient(2px 2px at 85% 80%,white 50%,transparent 55%);
-  background-size:180px 180px;
-  animation:snowMove 8s linear infinite;
-}
-
-@keyframes snowMove {
-  to { background-position:80px 180px; }
-}
-
-.fog {
-  position:absolute;
-  inset:20% -30%;
-  background:linear-gradient(90deg,transparent,rgba(220,230,240,.13),transparent);
-  filter:blur(25px);
-  animation:fogMove 12s ease-in-out infinite alternate;
-}
-
-@keyframes fogMove {
-  to { transform:translateX(20%); }
-}
-
-#flash {
-  position:absolute;
-  inset:0;
-  background:rgba(210,225,255,.25);
-  opacity:0;
-  pointer-events:none;
-  z-index:2;
-}
-
-/* DISTRIBUCIÓN PRINCIPAL */
-
-#app {
-  position:relative;
-  z-index:1;
-  width:100%;
-  height:100%;
-  padding:2vh 4vw;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
-
-/* RELOJ */
-
-.clock-area {
-  width:100%;
-  text-align:center;
-  padding-top:1vh;
-}
-
-.clock {
-  font-size:clamp(125px,21vw,250px);
-  font-weight:800;
-  letter-spacing:-9px;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
-  text-shadow:0 5px 35px rgba(0,0,0,.22);
-}
-
-.date {
-  color:#b8c9da;
-  font-size:clamp(19px,2.4vw,30px);
-  text-transform:capitalize;
-  margin-top:8px;
-  letter-spacing:.5px;
-}
-
-/* TIEMPO ACTUAL */
-
-.current {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:3vw;
-  margin:auto 0;
-  min-height:0;
-  width:100%;
-}
-
-#current-icon {
-  width:clamp(90px,12vw,145px);
-  height:clamp(90px,12vw,145px);
-  flex-shrink:0;
-  filter:drop-shadow(0 10px 25px rgba(0,0,0,.2));
-}
-
-#current-icon svg {
-  width:100%;
-  height:100%;
-}
-
-.current-info {
-  text-align:left;
-}
-
-.temperature {
-  font-size:clamp(65px,9vw,110px);
-  font-weight:200;
-  letter-spacing:-5px;
-  line-height:1;
-}
-
-.condition {
-  color:#c1d0df;
-  font-size:clamp(18px,2.1vw,27px);
-  margin-top:7px;
-  text-transform:capitalize;
-}
-
-.details {
-  display:flex;
-  gap:22px;
-  flex-wrap:wrap;
-  margin-top:12px;
-  color:#a9bbce;
-  font-size:clamp(13px,1.5vw,19px);
-}
-
-/* UBICACIÓN DEBAJO DEL TIEMPO */
-
-
-/* PREVISIÓN */
-
-.forecast-area {
-  width:100%;
-  flex-shrink:0;
-}
-
-.forecast {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
-  width:100%;
-  align-items:stretch;
-  padding-bottom:1vh;
-}
-
-.day {
-  min-height:175px;
-  height:100%;
-  padding:18px 12px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:space-between;
-  border-radius:18px;
-}
-
-.day-name {
-  width:100%;
-  font-size:clamp(18px,2.1vw,25px);
-  font-weight:700;
-  color:#b8c9da;
-  text-transform:capitalize;
-  white-space:nowrap;
-  text-align:center;
-}
-
-.day-icon {
-  width:clamp(48px,5.2vw,68px);
-  height:clamp(48px,5.2vw,68px);
-  margin:8px auto;
-  flex-shrink:0;
-}
-
-.day-icon svg {
-  width:100%;
-  height:100%;
-}
-
-.day-temps {
-  font-size:clamp(23px,2.5vw,31px);
-  font-weight:700;
-  white-space:nowrap;
-}
-
-.day-temps .min {
-  color:#a9bbce;
-}
-
-.rain-prob {
-  margin-top:8px;
-  color:#8dcfff;
-  font-size:clamp(15px,1.6vw,19px);
-}
-
-/* MODO NOCTURNO */
-
-body.nocturno {
-  background:#000 !important;
-}
-
-body.nocturno #weather-effects,
-body.nocturno #flash {
-  display:none !important;
-}
-
-body.nocturno #app {
-  filter:brightness(.22);
-}
-
-body.nocturno .day {
-  background:rgba(255,255,255,.015);
-  border-color:rgba(255,255,255,.025);
-  box-shadow:none;
-  backdrop-filter:none;
-}
-
-body.nocturno *,
-body.nocturno *:before,
-body.nocturno *:after {
-  animation:none !important;
-}
-
-/* TABLET HORIZONTAL */
-
-@media (max-width:650px) {
-  #app { padding:2vh 3vw; }
-  .clock { letter-spacing:-4px; }
-  .current { gap:2vw; }
-  .forecast { gap:6px; }
-  .day { padding:10px 3px; border-radius:14px; }
-  .details { gap:10px; }
-}
+*{box-sizing:border-box}
+body{margin:0;width:100vw;height:100vh;overflow:hidden;color:#f3f7fc;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#071323,#102b46);transition:background 2s ease}
+body.soleado{background:linear-gradient(135deg,#102b48,#254b69)}
+body.parcial{background:linear-gradient(135deg,#0b2038,#31516b)}
+body.nublado{background:linear-gradient(135deg,#172536,#35485a)}
+body.lluvioso{background:linear-gradient(135deg,#091522,#263b50)}
+body.tormenta{background:linear-gradient(135deg,#080d1b,#20283e)}
+body.nieve{background:linear-gradient(135deg,#24394c,#50677b)}
+body.niebla{background:linear-gradient(135deg,#263744,#53636d)}
+#weather-effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.sun-glow{position:absolute;width:65vw;height:65vw;max-width:700px;max-height:700px;border-radius:50%;right:-15%;top:-40%;background:radial-gradient(circle,rgba(255,205,105,.20),transparent 70%);animation:sunPulse 8s ease-in-out infinite alternate}
+@keyframes sunPulse{from{transform:scale(.9);opacity:.5}to{transform:scale(1.15);opacity:1}}
+.cloud{position:absolute;display:block;width:300px;height:92px;border-radius:90px;background:rgba(205,220,235,.48);opacity:.92;filter:blur(.4px);box-shadow:0 8px 28px rgba(0,0,0,.10);pointer-events:none;will-change:transform;transform:translate3d(0,0,0);animation:cloudMove 32s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;display:block;background:rgba(205,220,235,.52);border-radius:50%}
+.cloud:before{width:125px;height:125px;left:42px;top:-55px}
+.cloud:after{width:155px;height:140px;right:35px;top:-68px}
+.cloud.one{top:7%;left:-320px;opacity:.92;animation-duration:32s}
+.cloud.two{top:39%;left:-360px;opacity:.78;animation-duration:43s;animation-delay:-19s}
+.cloud.three{top:69%;left:-340px;opacity:.68;animation-duration:49s;animation-delay:-31s}
+@keyframes cloudMove{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(100vw + 700px),0,0)}}
+.rain{position:absolute;inset:-100px 0 0;opacity:.45;background-image:repeating-linear-gradient(105deg,transparent 0 35px,rgba(160,205,240,.28) 36px,transparent 38px);background-size:75px 100px;animation:rainMove .55s linear infinite}
+@keyframes rainMove{to{background-position:0 100px}}
+.snow{position:absolute;inset:0;opacity:.6;background-image:radial-gradient(3px 3px at 10% 20%,white 50%,transparent 55%),radial-gradient(2px 2px at 30% 70%,white 50%,transparent 55%),radial-gradient(3px 3px at 65% 35%,white 50%,transparent 55%),radial-gradient(2px 2px at 85% 80%,white 50%,transparent 55%);background-size:180px 180px;animation:snowMove 8s linear infinite}
+@keyframes snowMove{to{background-position:80px 180px}}
+.fog{position:absolute;inset:20% -30%;background:linear-gradient(90deg,transparent,rgba(220,230,240,.13),transparent);filter:blur(25px);animation:fogMove 12s ease-in-out infinite alternate}
+@keyframes fogMove{to{transform:translateX(20%)}}
+#flash{position:absolute;inset:0;background:rgba(210,225,255,.25);opacity:0;pointer-events:none;z-index:2}
+#app{position:relative;z-index:1;width:100%;height:100%;padding:2vh 4vw;display:flex;flex-direction:column;align-items:center}
+.clock-area{width:100%;text-align:center;padding-top:1vh}
+.clock{font-size:clamp(125px,21vw,250px);font-weight:800;letter-spacing:-9px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 5px 35px rgba(0,0,0,.22)}
+.date{color:#b8c9da;font-size:clamp(19px,2.4vw,30px);text-transform:capitalize;margin-top:8px;letter-spacing:.5px}
+.current{display:flex;align-items:center;justify-content:center;gap:3vw;margin:auto 0;min-height:0;width:100%}
+#current-icon{width:clamp(90px,12vw,145px);height:clamp(90px,12vw,145px);flex-shrink:0;filter:drop-shadow(0 10px 25px rgba(0,0,0,.2))}
+#current-icon svg,.day-icon svg{width:100%;height:100%}
+.current-info{text-align:left}
+.temperature{font-size:clamp(65px,9vw,110px);font-weight:200;letter-spacing:-5px;line-height:1}
+.condition{color:#c1d0df;font-size:clamp(18px,2.1vw,27px);margin-top:7px;text-transform:capitalize}
+.details{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;color:#a9bbce;font-size:clamp(13px,1.5vw,19px)}
+.forecast-area{width:100%;flex-shrink:0}
+.forecast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;align-items:stretch;padding-bottom:1vh}
+.day{min-height:175px;height:100%;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.day-name{width:100%;font-size:clamp(18px,2.1vw,25px);font-weight:700;color:#b8c9da;text-transform:capitalize;white-space:nowrap;text-align:center}
+.day-icon{width:clamp(48px,5.2vw,68px);height:clamp(48px,5.2vw,68px);margin:8px auto;flex-shrink:0}
+.day-temps{font-size:clamp(23px,2.5vw,31px);font-weight:700;white-space:nowrap}
+.day-temps .min{color:#a9bbce}
+.rain-prob{margin-top:8px;color:#8dcfff;font-size:clamp(15px,1.6vw,19px)}
+.error{color:#ffd0d0;font-size:13px;text-align:center;min-height:18px}
+body.nocturno{background:#000!important}
+body.nocturno #weather-effects,body.nocturno #flash{display:none!important}
+body.nocturno #app{filter:brightness(.22)}
+body.nocturno .day{background:rgba(255,255,255,.015);border-color:rgba(255,255,255,.025);box-shadow:none;backdrop-filter:none}
+body.nocturno *,body.nocturno *:before,body.nocturno *:after{animation:none!important}
+@media(max-width:650px){#app{padding:2vh 3vw}.clock{letter-spacing:-4px}.current{gap:2vw}.forecast{gap:6px}.day{padding:10px 3px;border-radius:14px}.details{gap:10px}}
 </style>
 </head>
-
 <body>
-
-<div id="weather-effects"></div>
-<div id="flash"></div>
-
+<div id="weather-effects"></div><div id="flash"></div>
 <main id="app">
-
   <section class="clock-area">
     <div class="clock moving" id="clock">--:--</div>
     <div class="date" id="date">Cargando fecha...</div>
   </section>
-
   <section class="current">
     <div id="current-icon"></div>
-
     <div class="current-info">
       <div class="temperature moving" id="temperature">--°</div>
       <div class="condition moving" id="condition">Consultando el tiempo...</div>
-
-      <div class="details">
-        <span id="humidity">Humedad --%</span>
-        <span id="wind">Viento -- km/h</span>
-      </div>
+      <div class="details"><span id="humidity">Humedad --%</span><span id="wind">Viento -- km/h</span></div>
     </div>
   </section>
-
-  
   <div class="error" id="status"></div>
-
   <section class="forecast-area">
-   
-
     <div class="forecast" id="forecast">
-      <div class="day">Consultando AEMET...</div>
-      <div class="day"></div>
-      <div class="day"></div>
-      <div class="day"></div>
+      <div class="day">Consultando previsión...</div><div class="day"></div><div class="day"></div><div class="day"></div>
     </div>
   </section>
-
 </main>
-
 <script>
-const LAT = 41.4167;
-const LON = 1.9333;
+/* Coordenadas originales del panel */
+const LAT=41.4167;
+const LON=1.9333;
+const TIMEZONE="Europe/Madrid";
 
-/* URL BASE DEL WORKER */
-const AEMET_PROXY = "https://panel-meteorologico.sacralanreb.workers.dev";
-
-
-/* RELOJ */
-
-function actualizarReloj() {
-  const ahora = new Date();
-
-  document.getElementById("clock").textContent =
-    ahora.toLocaleTimeString("es-ES", {
-      hour:"2-digit",
-      minute:"2-digit"
-    });
-
-  document.getElementById("date").textContent =
-    ahora.toLocaleDateString("es-ES", {
-      weekday:"long",
-      day:"numeric",
-      month:"long",
-      year:"numeric"
-    });
+function actualizarReloj(){
+  const ahora=new Date();
+  document.getElementById("clock").textContent=ahora.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("date").textContent=ahora.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 }
+actualizarReloj();setInterval(actualizarReloj,1000);
 
-actualizarReloj();
-setInterval(actualizarReloj,1000);
-
-
-/* MODO NOCTURNO */
-
-function controlarModoNocturno() {
-  const hora = new Date().getHours();
-  document.body.classList.toggle("nocturno",hora>=0 && hora<7);
+function controlarModoNocturno(){
+  const hora=new Date().getHours();
+  document.body.classList.toggle("nocturno",hora>=0&&hora<7);
 }
+controlarModoNocturno();setInterval(controlarModoNocturno,60000);
 
-controlarModoNocturno();
-setInterval(controlarModoNocturno,60000);
-
-
-/* ICONOS SVG */
-
-function icono(tipo) {
-  const common =
-    'viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"';
-
-  const icons = {
-    sol:`<svg ${common}>
-      <circle cx="50" cy="50" r="19" fill="#FFD166"/>
-      <g stroke="#FFD166" stroke-width="5" stroke-linecap="round">
-      <path d="M50 7V20M50 80V93M7 50H20M80 50H93M20 20L29 29M71 71L80 80M80 20L71 29M29 71L20 80"/>
-      </g></svg>`,
-
-    parcial:`<svg ${common}>
-      <circle cx="65" cy="32" r="18" fill="#FFD166"/>
-      <path d="M24 72h49a15 15 0 0 0 0-30 22 22 0 0 0-42-5 18 18 0 0 0-7 35Z" fill="#D9E7F5"/>
-      </svg>`,
-
-    nube:`<svg ${common}>
-      <path d="M23 75h52a18 18 0 0 0 0-36 25 25 0 0 0-48-7 21 21 0 0 0-4 43Z" fill="#C5D5E4"/>
-      </svg>`,
-
-    lluvia:`<svg ${common}>
-      <path d="M22 57h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#B8C9D8"/>
-      <g stroke="#70C8FF" stroke-width="5" stroke-linecap="round">
-      <path d="M32 68l-7 16M52 68l-7 16M72 68l-7 16"/>
-      </g></svg>`,
-
-    tormenta:`<svg ${common}>
-      <path d="M22 57h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#AEBBCB"/>
-      <path d="M54 57L37 78h14l-5 18 23-28H55l7-11Z" fill="#FFD166"/>
-      </svg>`,
-
-    nieve:`<svg ${common}>
-      <path d="M22 55h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#D5E2EE"/>
-      <g fill="#A8D9FF">
-      <circle cx="30" cy="76" r="5"/>
-      <circle cx="51" cy="83" r="5"/>
-      <circle cx="72" cy="75" r="5"/>
-      </g></svg>`,
-
-    niebla:`<svg ${common}>
-      <path d="M25 42a23 23 0 0 1 44-5 17 17 0 0 1 1 34H25a15 15 0 0 1 0-29Z" fill="#C7D4DF"/>
-      <g stroke="#A8C3D7" stroke-width="5" stroke-linecap="round">
-      <path d="M15 78h70M25 90h50"/>
-      </g></svg>`
+function icono(tipo){
+  const common='viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"';
+  const icons={
+    sol:`<svg ${common}><circle cx="50" cy="50" r="19" fill="#FFD166"/><g stroke="#FFD166" stroke-width="5" stroke-linecap="round"><path d="M50 7V20M50 80V93M7 50H20M80 50H93M20 20L29 29M71 71L80 80M80 20L71 29M29 71L20 80"/></g></svg>`,
+    parcial:`<svg ${common}><circle cx="65" cy="32" r="18" fill="#FFD166"/><path d="M24 72h49a15 15 0 0 0 0-30 22 22 0 0 0-42-5 18 18 0 0 0-7 35Z" fill="#D9E7F5"/></svg>`,
+    nube:`<svg ${common}><path d="M23 75h52a18 18 0 0 0 0-36 25 25 0 0 0-48-7 21 21 0 0 0-4 43Z" fill="#C5D5E4"/></svg>`,
+    lluvia:`<svg ${common}><path d="M22 57h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#B8C9D8"/><g stroke="#70C8FF" stroke-width="5" stroke-linecap="round"><path d="M32 68l-7 16M52 68l-7 16M72 68l-7 16"/></g></svg>`,
+    tormenta:`<svg ${common}><path d="M22 57h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#AEBBCB"/><path d="M54 57L37 78h14l-5 18 23-28H55l7-11Z" fill="#FFD166"/></svg>`,
+    nieve:`<svg ${common}><path d="M22 55h53a17 17 0 0 0 0-34 25 25 0 0 0-48-5 20 20 0 0 0-5 39Z" fill="#D5E2EE"/><g fill="#A8D9FF"><circle cx="30" cy="76" r="5"/><circle cx="51" cy="83" r="5"/><circle cx="72" cy="75" r="5"/></g></svg>`,
+    niebla:`<svg ${common}><path d="M25 42a23 23 0 0 1 44-5 17 17 0 0 1 1 34H25a15 15 0 0 1 0-29Z" fill="#C7D4DF"/><g stroke="#A8C3D7" stroke-width="5" stroke-linecap="round"><path d="M15 78h70M25 90h50"/></g></svg>`
   };
-
-  return icons[tipo] || icons.nube;
+  return icons[tipo]||icons.nube;
 }
 
-
-/* CLASIFICACIÓN METEOROLÓGICA */
-
-function tipoAemet(descripcion,lluvia) {
-  const d=(descripcion||"").toLowerCase();
-
-  if(d.includes("tormenta")) return "tormenta";
-  if(d.includes("nieve")||d.includes("nevada")) return "nieve";
-  if(d.includes("niebla")||d.includes("bruma")) return "niebla";
-  if(d.includes("lluvia")||d.includes("chubasco")||d.includes("precipit")) return "lluvia";
-  if(d.includes("despejado")) return "sol";
-  if(d.includes("poco nuboso")||d.includes("intervalos")) return "parcial";
-  if(d.includes("nuboso")||d.includes("cubierto")) return "nube";
-  if(Number(lluvia)>=60) return "lluvia";
-
-  return "parcial";
-}
-
-function tipoOpenMeteo(code) {
-  if(code===0) return "sol";
-  if(code===1||code===2) return "parcial";
-  if(code===3) return "nube";
-  if([45,48].includes(code)) return "niebla";
-  if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) return "lluvia";
-  if([71,73,75,77,85,86].includes(code)) return "nieve";
-  if([95,96,99].includes(code)) return "tormenta";
+function tipoOpenMeteo(code){
+  if(code===0)return "sol";
+  if(code===1||code===2)return "parcial";
+  if(code===3)return "nube";
+  if([45,48].includes(code))return "niebla";
+  if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return "lluvia";
+  if([71,73,75,77,85,86].includes(code))return "nieve";
+  if([95,96,99].includes(code))return "tormenta";
   return "nube";
 }
+const nombres={sol:"Despejado",parcial:"Intervalos nubosos",nube:"Nuboso",lluvia:"Lluvia",tormenta:"Tormenta",nieve:"Nieve",niebla:"Niebla"};
 
-const nombres = {
-  sol:"Despejado",
-  parcial:"Intervalos nubosos",
-  nube:"Nuboso",
-  lluvia:"Lluvia",
-  tormenta:"Tormenta",
-  nieve:"Nieve",
-  niebla:"Niebla"
-};
-
-
-/* EFECTOS METEOROLÓGICOS */
-
-let timerRayos=null;
-let timeoutFlash=null;
-
-function activarEfectos(tipo) {
+let timerRayos=null,timeoutFlash=null;
+function activarEfectos(tipo){
   const clases=["soleado","parcial","nublado","lluvioso","tormenta","nieve","niebla"];
   document.body.classList.remove(...clases);
-
-  const clase={
-    sol:"soleado",
-    parcial:"parcial",
-    nube:"nublado",
-    lluvia:"lluvioso",
-    tormenta:"tormenta",
-    nieve:"nieve",
-    niebla:"niebla"
-  }[tipo]||"nublado";
-
+  const clase={sol:"soleado",parcial:"parcial",nube:"nublado",lluvia:"lluvioso",tormenta:"tormenta",nieve:"nieve",niebla:"niebla"}[tipo]||"nublado";
   document.body.classList.add(clase);
-
-  const area=document.getElementById("weather-effects");
-  area.innerHTML="";
-
-  if(tipo==="sol"||tipo==="parcial") {
-    const glow=document.createElement("div");
-    glow.className="sun-glow";
-    area.appendChild(glow);
+  const area=document.getElementById("weather-effects");area.innerHTML="";
+  if(tipo==="sol"||tipo==="parcial"){const glow=document.createElement("div");glow.className="sun-glow";area.appendChild(glow);}
+  if(["parcial","nube","lluvia","tormenta"].includes(tipo)){
+    ["one","two","three"].forEach(nombre=>{const nube=document.createElement("div");nube.className="cloud "+nombre;nube.setAttribute("aria-hidden","true");area.appendChild(nube);});
   }
-
-  if(["parcial","nube","lluvia","tormenta"].includes(tipo)) {
-    ["one","two","three"].forEach(nombre=>{
-      const nube=document.createElement("div");
-      nube.className="cloud "+nombre;
-      nube.setAttribute("aria-hidden","true");
-      area.appendChild(nube);
-    });
-  }
-
-  if(tipo==="lluvia"||tipo==="tormenta") {
-    const lluvia=document.createElement("div");
-    lluvia.className="rain";
-    area.appendChild(lluvia);
-  }
-
-  if(tipo==="nieve") {
-    const nieve=document.createElement("div");
-    nieve.className="snow";
-    area.appendChild(nieve);
-  }
-
-  if(tipo==="niebla") {
-    const niebla=document.createElement("div");
-    niebla.className="fog";
-    area.appendChild(niebla);
-  }
-
-  clearTimeout(timerRayos);
-  clearTimeout(timeoutFlash);
-
-  const flash=document.getElementById("flash");
-  flash.style.opacity="0";
-
-  if(tipo==="tormenta") {
-    function relampago() {
-      if(!document.body.classList.contains("nocturno")) {
-        flash.style.transition="none";
-        flash.style.opacity=".8";
-
-        timeoutFlash=setTimeout(()=>{
-          flash.style.transition="opacity .7s";
-          flash.style.opacity="0";
-        },100);
+  if(tipo==="lluvia"||tipo==="tormenta"){const lluvia=document.createElement("div");lluvia.className="rain";area.appendChild(lluvia);}
+  if(tipo==="nieve"){const nieve=document.createElement("div");nieve.className="snow";area.appendChild(nieve);}
+  if(tipo==="niebla"){const niebla=document.createElement("div");niebla.className="fog";area.appendChild(niebla);}
+  clearTimeout(timerRayos);clearTimeout(timeoutFlash);
+  const flash=document.getElementById("flash");flash.style.opacity="0";
+  if(tipo==="tormenta"){
+    function relampago(){
+      if(!document.body.classList.contains("nocturno")){
+        flash.style.transition="none";flash.style.opacity=".8";
+        timeoutFlash=setTimeout(()=>{flash.style.transition="opacity .7s";flash.style.opacity="0";},100);
       }
-
       timerRayos=setTimeout(relampago,5000+Math.random()*10000);
     }
-
     timerRayos=setTimeout(relampago,3000);
   }
-
   document.getElementById("current-icon").innerHTML=icono(tipo);
 }
 
-
-/* FUNCIONES AEMET */
-
-function obtenerValorPeriodo(lista,periodo) {
-  if(!Array.isArray(lista)||!lista.length) return null;
-  return lista.find(x=>x.periodo===periodo)||lista[0];
-}
-
-function obtenerDescripcion(dia) {
-  const lista=dia.estadoCielo||[];
-  const item=obtenerValorPeriodo(lista,"00-24");
-
-  if(item&&item.descripcion) return item.descripcion;
-
-  const textos=lista.map(x=>x.descripcion).filter(Boolean);
-  return textos.join(" / ")||"Intervalos nubosos";
-}
-
-function obtenerLluvia(dia) {
-  const lista=dia.probPrecipitacion||[];
-  const item=lista.find(x=>x.periodo==="00-24");
-
-  if(item) return Number(item.value)||0;
-
-  const valores=lista.map(x=>Number(x.value)).filter(Number.isFinite);
-  return valores.length?Math.max(...valores):0;
-}
-
-function claveFecha(fecha) {
-  return fecha?String(fecha).substring(0,10):"";
-}
-
-function fechaLocalHoy() {
-  const ahora=new Date();
-  const año=ahora.getFullYear();
-  const mes=String(ahora.getMonth()+1).padStart(2,"0");
-  const dia=String(ahora.getDate()).padStart(2,"0");
-  return `${año}-${mes}-${dia}`;
-}
-
-
-/* PINTAR LOS CUATRO DÍAS */
-
-function pintarPrevision(dias) {
-  const contenedor=document.getElementById("forecast");
-  contenedor.innerHTML="";
-
-  if(!Array.isArray(dias)||!dias.length) {
-    throw new Error("AEMET no ha devuelto días de previsión");
-  }
-
-  const hoy=fechaLocalHoy();
-
-  let futuros=dias.filter(dia=>{
-    const fecha=claveFecha(dia.fecha);
-    return fecha&&fecha>hoy;
-  });
-
-  if(!futuros.length) futuros=dias.slice(0,4);
-
-  futuros=futuros.slice(0,4);
-
-  futuros.forEach(dia=>{
-    const fechaTexto=claveFecha(dia.fecha);
-    const fecha=new Date(fechaTexto+"T12:00:00");
-
-    const nombreDia=fecha.toLocaleDateString("es-ES",{weekday:"long"});
-    const descripcion=obtenerDescripcion(dia);
-    const lluvia=obtenerLluvia(dia);
-    const tipo=tipoAemet(descripcion,lluvia);
-
-    const max=dia.temperatura?.maxima??"--";
-    const min=dia.temperatura?.minima??"--";
-
-    const tarjeta=document.createElement("div");
-    tarjeta.className="day";
-
-    const nombre=document.createElement("div");
-    nombre.className="day-name";
-    nombre.textContent=nombreDia;
-
-    const imagen=document.createElement("div");
-    imagen.className="day-icon";
-    imagen.innerHTML=icono(tipo);
-
-    const temperaturas=document.createElement("div");
-    temperaturas.className="day-temps";
-
-    const maxima=document.createElement("span");
-    maxima.textContent=max+"°";
-
-    const minima=document.createElement("span");
-    minima.className="min";
-    minima.textContent=" "+min+"°";
-
+function pintarPrevision(datos){
+  const contenedor=document.getElementById("forecast");contenedor.innerHTML="";
+  const dias=datos.daily;
+  if(!dias||!Array.isArray(dias.time)||dias.time.length<2)throw new Error("Open-Meteo no ha devuelto previsión diaria");
+  /* Se muestran los cuatro días siguientes, sin incluir hoy */
+  for(let i=1;i<Math.min(dias.time.length,5);i++){
+    const fecha=new Date(dias.time[i]+"T12:00:00");
+    const nombreDia=fecha.toLocaleDateString("es-ES",{weekday:"long",timeZone:TIMEZONE});
+    const tipo=tipoOpenMeteo(Number(dias.weather_code[i]));
+    const max=Math.round(dias.temperature_2m_max[i]);
+    const min=Math.round(dias.temperature_2m_min[i]);
+    const lluvia=dias.precipitation_probability_max?.[i];
+    const tarjeta=document.createElement("div");tarjeta.className="day";
+    const nombre=document.createElement("div");nombre.className="day-name";nombre.textContent=nombreDia;
+    const imagen=document.createElement("div");imagen.className="day-icon";imagen.innerHTML=icono(tipo);
+    const temperaturas=document.createElement("div");temperaturas.className="day-temps";
+    const maxima=document.createElement("span");maxima.textContent=max+"°";
+    const minima=document.createElement("span");minima.className="min";minima.textContent=" "+min+"°";
     temperaturas.append(maxima,minima);
-
-    const probabilidad=document.createElement("div");
-    probabilidad.className="rain-prob";
-    probabilidad.textContent="💧 "+lluvia+"%";
-
-    tarjeta.append(nombre,imagen,temperaturas,probabilidad);
-    contenedor.appendChild(tarjeta);
-  });
+    const probabilidad=document.createElement("div");probabilidad.className="rain-prob";
+    probabilidad.textContent="💧 "+(Number.isFinite(lluvia)?lluvia:0)+"%";
+    tarjeta.append(nombre,imagen,temperaturas,probabilidad);contenedor.appendChild(tarjeta);
+  }
 }
 
-
-/* TIEMPO ACTUAL OPEN-METEO */
-
-async function cargarActual() {
-  const url=
-    `https://api.open-meteo.com/v1/forecast`+
-    `?latitude=${LAT}`+
-    `&longitude=${LON}`+
-    `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`+
-    `&timezone=auto`;
-
-  const respuesta=await fetch(url);
-
-  if(!respuesta.ok) throw new Error("Open-Meteo HTTP "+respuesta.status);
-
+async function cargarTiempo(){
+  const url=new URL("https://api.open-meteo.com/v1/forecast");
+  url.search=new URLSearchParams({
+    latitude:String(LAT),
+    longitude:String(LON),
+    current:"temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+    daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    timezone:TIMEZONE,
+    forecast_days:"5",
+    wind_speed_unit:"kmh"
+  }).toString();
+  const respuesta=await fetch(url.toString(),{cache:"no-store"});
+  if(!respuesta.ok)throw new Error("Open-Meteo HTTP "+respuesta.status);
   const datos=await respuesta.json();
-
-  if(!datos.current) throw new Error("Open-Meteo no contiene datos actuales");
-
-  const actual=datos.current;
-  const tipo=tipoOpenMeteo(actual.weather_code);
-
-  document.getElementById("temperature").textContent=
-    Math.round(actual.temperature_2m)+"°";
-
+  if(!datos.current||!datos.daily)throw new Error("Open-Meteo no ha devuelto todos los datos");
+  const actual=datos.current,tipo=tipoOpenMeteo(Number(actual.weather_code));
+  document.getElementById("temperature").textContent=Math.round(actual.temperature_2m)+"°";
   document.getElementById("condition").textContent=nombres[tipo];
-
-  document.getElementById("humidity").textContent=
-    "Humedad "+actual.relative_humidity_2m+"%";
-
-  document.getElementById("wind").textContent=
-    "Viento "+Math.round(actual.wind_speed_10m)+" km/h";
-
+  document.getElementById("humidity").textContent="Humedad "+actual.relative_humidity_2m+"%";
+  document.getElementById("wind").textContent="Viento "+Math.round(actual.wind_speed_10m)+" km/h";
   activarEfectos(tipo);
+  pintarPrevision(datos);
 }
 
-
-/* PREVISIÓN AEMET */
-
-async function cargarAemet() {
-  const base=AEMET_PROXY.replace(/\/+$/,"");
-
-  if(!base||base.includes("TU-URL")||base.includes("TU-WORKER")) {
-    throw new Error("Falta configurar la URL del Worker");
-  }
-
-  const respuesta=await fetch(base+"/municipal",{cache:"no-store"});
-
-  if(!respuesta.ok) throw new Error("Worker HTTP "+respuesta.status);
-
-  const resultado=await respuesta.json();
-
-  if(resultado.ok!==true||resultado.data==null) {
-    throw new Error(resultado.error||"El Worker no devuelve datos AEMET");
-  }
-
-  let datos=resultado.data;
-
-  if(typeof datos==="string") datos=JSON.parse(datos);
-
-  const municipio=Array.isArray(datos)?datos[0]:datos;
-  const dias=municipio?.prediccion?.dia;
-
-  if(!Array.isArray(dias)) {
-    throw new Error("No se encuentra prediccion.dia en AEMET");
-  }
-
-  pintarPrevision(dias);
-}
-
-
-/* ACTUALIZACIÓN */
-
-async function actualizarTodo() {
+async function actualizarTodo(){
   const estado=document.getElementById("status");
-  estado.textContent="";
-
-  const resultados=await Promise.allSettled([
-    cargarActual(),
-    cargarAemet()
-  ]);
-
-  const errores=[];
-
-  if(resultados[0].status==="rejected") {
-    console.error("Error Open-Meteo:",resultados[0].reason);
-    errores.push("Tiempo actual: "+resultados[0].reason.message);
+  try{
+    await cargarTiempo();
+    estado.textContent="";
+  }catch(error){
+    console.error("Error meteorológico:",error);
+    estado.textContent="Error meteorológico: "+(error.message||error);
   }
-
-  if(resultados[1].status==="rejected") {
-    console.error("Error AEMET:",resultados[1].reason);
-    errores.push("AEMET: "+resultados[1].reason.message);
-  }
-
-  estado.textContent=errores.join(" · ");
 }
 
-
-/* MOVIMIENTO ANTI-RETENCIÓN */
-
-function moverElementos() {
+function moverElementos(){
   document.querySelectorAll(".moving").forEach(elemento=>{
-    const x=Math.round((Math.random()-.5)*24);
-    const y=Math.round((Math.random()-.5)*18);
+    const x=Math.round((Math.random()-.5)*24),y=Math.round((Math.random()-.5)*18);
     elemento.style.transform=`translate(${x}px,${y}px)`;
   });
 }
-
-moverElementos();
-setInterval(moverElementos,20000);
-
-
-/* ARRANQUE */
-
-actualizarTodo();
-setInterval(actualizarTodo,15*60*1000);
+moverElementos();setInterval(moverElementos,20000);
+actualizarTodo();setInterval(actualizarTodo,15*60*1000);
 </script>
+</body>
+</html>
